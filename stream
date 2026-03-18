@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Pipeline Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Stream Pipeline Studio 🔥</h1>
+
+  <textarea id="input" placeholder="Paste your curl command here"></textarea>
+
+  <div class="controls">
+    <label>
+      <input type="checkbox" id="ffmpeg">
+      Include FFmpeg fix
+    </label>
+
+    <label>
+      Format:
+      <select id="format">
+        <option value="mp4">MP4</option>
+        <option value="mkv">MKV</option>
+      </select>
+    </label>
+
+    <button onclick="convert()">Generate Command</button>
+    <button onclick="copyCommand()">Copy Command 😏</button>
+  </div>
+
+  <pre id="output"></pre>
+
+  <script src="script.js"></script>
+</body>
+</html>
