@@ -4,46 +4,84 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stream Studio</title>
+
 <style>
-body { font-family: Arial, sans-serif; background: #111; color: #eee; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-h1 { color: #ff4c4c; }
-input, textarea { width: 80%; margin: 10px 0; padding: 10px; border-radius: 5px; border: none; font-size: 16px; }
-button { padding: 10px 20px; background: #ff4c4c; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
-button:hover { background: #ff1a1a; }
-#output { margin-top: 20px; background: #222; padding: 15px; width: 80%; border-radius: 5px; word-break: break-word; white-space: pre-wrap; }
+body {
+  font-family: Arial;
+  background: #111;
+  color: #eee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+textarea {
+  width: 90%;
+  height: 180px;
+  margin: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 10px 20px;
+  background: #ff4c4c;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+}
+
+#output {
+  width: 90%;
+  margin-top: 20px;
+  background: #222;
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
 </style>
 </head>
-<body>
-<h1>Stream Studio</h1>
-<p>Paste your m3u8 URL and headers below, get your YT-DLP + FFmpeg command instantly</p>
 
-<textarea id="url" placeholder="Enter m3u8 URL here..." rows="2"></textarea>
-<textarea id="headers" placeholder="Enter headers here (one per line, format: Header: Value)..." rows="6"></textarea>
-<button onclick="generateCommand()">Generate YT-DLP Command</button>
+<body>
+
+<h1>🔥 Stream Studio</h1>
+
+<textarea id="input" placeholder="Paste FULL curl command here..."></textarea>
+
+<button onclick="convert()">Generate Command 😏</button>
 
 <div id="output"></div>
 
 <script>
-function escapeQuotes(str) {
-  return str.replace(/"/g, '\\"');
-}
+function convert() {
+  let text = document.getElementById("input").value;
 
-function generateCommand() {
-  const url = document.getElementById('url').value.trim();
-  const headersInput = document.getElementById('headers').value.trim();
-  
-  if (!url) {
-    document.getElementById('output').innerText = '🔥 Please enter a URL!';
+  let urlMatch = text.match(/https:\/\/[^\s'"]+\.m3u8[^\s'"]*/);
+  if (!urlMatch) {
+    document.getElementById("output").innerText = "No m3u8 URL found";
     return;
   }
-  
-  let headersArray = headersInput.split('\n').map(h => h.trim()).filter(h => h);
-  let headersString = headersArray.map(h => `--add-header "${escapeQuotes(h)}"`).join(' ');
-  
-  let command = `yt-dlp "${url}" ${headersString} --merge-output-format mp4 --ffmpeg-location ffmpeg`;
-  
-  document.getElementById('output').innerText = command;
+
+  let url = urlMatch[0];
+
+  let headers = [...text.matchAll(/-H ['"]([^:]+):\s*(.*?)['"]/g)];
+
+  let headerLines = headers.map(h =>
+    `--add-header "${h[1]}: ${h[2]}"`
+  ).join(" \\\n  ");
+
+  let command = `yt-dlp \\
+  ${headerLines} \\
+  -f "bv*+ba/b" \\
+  --merge-output-format mp4 \\
+  "${url}"`;
+
+  document.getElementById("output").innerText = command;
 }
 </script>
+
 </body>
 </html>
