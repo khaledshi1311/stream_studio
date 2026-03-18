@@ -3,34 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stream Pipeline Studio</title>
-<link rel="stylesheet" href="style.css">
+<title>Stream Studio</title>
+<style>
+body { font-family: Arial, sans-serif; background: #111; color: #eee; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+h1 { color: #ff4c4c; }
+input, textarea { width: 80%; margin: 10px 0; padding: 10px; border-radius: 5px; border: none; font-size: 16px; }
+button { padding: 10px 20px; background: #ff4c4c; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+button:hover { background: #ff1a1a; }
+#output { margin-top: 20px; background: #222; padding: 15px; width: 80%; border-radius: 5px; word-break: break-word; white-space: pre-wrap; }
+</style>
 </head>
 <body>
-  <h1>Stream Pipeline Studio 🔥</h1>
+<h1>Stream Studio</h1>
+<p>Paste your m3u8 URL and headers below, get your YT-DLP + FFmpeg command instantly</p>
 
-  <textarea id="input" placeholder="Paste your curl command here"></textarea>
+<textarea id="url" placeholder="Enter m3u8 URL here..." rows="2"></textarea>
+<textarea id="headers" placeholder="Enter headers here (one per line, format: Header: Value)..." rows="6"></textarea>
+<button onclick="generateCommand()">Generate YT-DLP Command</button>
 
-  <div class="controls">
-    <label>
-      <input type="checkbox" id="ffmpeg">
-      Include FFmpeg fix
-    </label>
+<div id="output"></div>
 
-    <label>
-      Format:
-      <select id="format">
-        <option value="mp4">MP4</option>
-        <option value="mkv">MKV</option>
-      </select>
-    </label>
+<script>
+function escapeQuotes(str) {
+  return str.replace(/"/g, '\\"');
+}
 
-    <button onclick="convert()">Generate Command</button>
-    <button onclick="copyCommand()">Copy Command 😏</button>
-  </div>
-
-  <pre id="output"></pre>
-
-  <script src="script.js"></script>
+function generateCommand() {
+  const url = document.getElementById('url').value.trim();
+  const headersInput = document.getElementById('headers').value.trim();
+  
+  if (!url) {
+    document.getElementById('output').innerText = '🔥 Please enter a URL!';
+    return;
+  }
+  
+  let headersArray = headersInput.split('\n').map(h => h.trim()).filter(h => h);
+  let headersString = headersArray.map(h => `--add-header "${escapeQuotes(h)}"`).join(' ');
+  
+  let command = `yt-dlp "${url}" ${headersString} --merge-output-format mp4 --ffmpeg-location ffmpeg`;
+  
+  document.getElementById('output').innerText = command;
+}
+</script>
 </body>
 </html>
